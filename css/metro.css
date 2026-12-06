@@ -1,0 +1,75 @@
+/* Metro tab, line badges and transport plan (js/metro.js). Uses the palette variables from css/style.css. */
+
+/* line badge: the official line colour as a rounded square, white number */
+.mline {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; box-sizing: border-box;
+  background: var(--ml, var(--ink)); color: #fff; font: 600 11px/1 Inter, system-ui, sans-serif;
+  text-shadow: 0 0 2px rgba(0, 0, 0, .45); vertical-align: middle;
+}
+.mline--s { min-width: 15px; height: 15px; font-size: 9.5px; border-radius: 4px; padding: 0 3px; }
+.marr { color: var(--muted); margin: 0 2px; }
+.mwalk { font-weight: 600; color: var(--ink); }
+.zh { color: var(--muted); font-weight: 400; font-size: .92em; }
+.leg .mline { margin-right: 1px; }
+
+/* route preference: segmented control */
+.seg { display: flex; gap: 3px; padding: 3px; margin: 6px 0 10px; border-radius: 12px; background: var(--bone-dim); }
+.seg button {
+  flex: 1; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; font-size: 12px;
+  padding: 6px 4px; cursor: pointer; min-height: 30px;
+}
+.seg button.active { background: var(--acid); font-weight: 600; box-shadow: 0 1px 3px rgba(43, 35, 32, .15); }
+.seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* one card per day */
+.mday { border-left: 3px solid var(--day, var(--clay)); padding: 2px 0 6px 9px; margin: 8px 0 12px; }
+.mday__head { font-size: 12.5px; margin-bottom: 4px; }
+.mday__tot { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.mlegs { list-style: none; margin: 0; padding: 0; }
+.mleg { border: 1px solid var(--line); border-radius: 10px; background: var(--bone-hi); margin: 0 0 5px; overflow: hidden; }
+.mleg.open { border-color: var(--ink); }
+.mleg__head {
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; text-align: left;
+  border: 0; background: none; font: inherit; color: inherit; padding: 7px 9px; cursor: pointer;
+}
+.mleg__head:hover { background: var(--acid-soft); }
+.mleg__head:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.mleg__route { font-size: 12.5px; font-weight: 500; }
+.mleg__sum { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; font-size: 11.5px; color: var(--muted); }
+.mleg__t { margin-left: 6px; color: var(--ink); font-weight: 600; }
+.mleg__f { margin-left: 6px; }
+.mleg__sum .warn { margin-left: 6px; color: var(--clay); }
+.mleg__body { padding: 0 9px 8px; }
+.mleg__body > .pin-hint { margin: 0 0 4px; }
+
+/* step-by-step list with a rail down the left */
+.msteps { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; position: relative; font-size: 12px; line-height: 1.4; }
+.ms { position: relative; padding: 3px 0 5px; }
+.ms::before { content: ""; position: absolute; left: -11px; top: 9px; bottom: -4px; border-left: 2px dotted var(--muted); }
+.ms:last-child::before { display: none; }
+.ms::after { content: ""; position: absolute; left: -14px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--bone-hi); border: 2px solid var(--ink); }
+.ms--ride::before { border-left: 3px solid var(--ml); left: -11.5px; }
+.ms--ride::after { border-color: var(--ml); }
+.ms--change { color: var(--muted); font-style: italic; }
+.ms__sub { color: var(--muted); font-size: 11.5px; }
+
+/* line chips and station search */
+.mlines { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
+.mlines button { border: 2px solid transparent; border-radius: 7px; background: none; padding: 1px; cursor: pointer; line-height: 0; }
+.mlines button.active { border-color: var(--ink); background: var(--acid); }
+.mlines button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.mresults { list-style: none; margin: 0; padding: 0; }
+.mresults li { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.mresults li .link { margin-right: 4px; }
+
+/* station popup on the map */
+.maplibregl-popup-content h3 .zh { font-size: 12px; }
+.mpop-lines { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+.mpop-near { font-size: 11.5px; color: var(--muted); margin: 4px 0 0; }
+
+@media (pointer: coarse) {
+  .seg button { min-height: var(--target, 40px); }
+  .mlines button .mline { min-width: 28px; height: 28px; font-size: 12.5px; }
+  .mleg__head { min-height: var(--target, 40px); }
+}

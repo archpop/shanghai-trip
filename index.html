@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shanghai Trip Map</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/disney.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/metro.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Opening screen -->
+  <div id="intro" class="intro">
+    <div class="intro__inner">
+      <p class="intro__kicker">A trip map</p>
+      <h1 class="intro__title">Shanghai</h1>
+      <p class="intro__sub">上海 · <span id="intro-meta"></span></p>
+      <button id="intro-go" class="intro__go">Explore the city</button>
+    </div>
+  </div>
+
+  <!-- Place card (js/detail.js) -->
+  <aside id="detail" class="card" aria-live="polite"></aside>
+
+  <aside id="panel" class="panel">
+    <header class="panel__head">
+      <h1>Shanghai <span>Trip</span></h1>
+      <button id="panel-toggle" class="icon-btn" title="Collapse panel" aria-label="Collapse panel">&#9776;</button>
+    </header>
+
+    <div class="panel__body">
+      <nav class="tabs">
+        <button data-tab="pins">Pins</button>
+        <button data-tab="plan">Plan</button>
+        <button data-tab="transport">Transport</button>
+        <button data-tab="disney">Disney</button>
+        <button data-tab="view">View</button>
+      </nav>
+
+      <!-- Pins tab: filled by js/layers/places.js -->
+      <section id="pane-pins" class="tab-pane"></section>
+
+      <!-- Plan tab: filled by js/plan.js -->
+      <section id="pane-plan" class="tab-pane" hidden></section>
+
+      <!-- Transport tab (transport plan + metro stations): filled by js/metro.js -->
+      <section id="pane-transport" class="tab-pane" hidden></section>
+
+      <!-- Disneyland tab: filled by js/disney.js -->
+      <section id="pane-disney" class="tab-pane" hidden></section>
+
+      <section id="pane-view" class="tab-pane" hidden>
+        <h2>Map style</h2>
+        <select id="map-style" class="style-select">
+          <option value="clay">Soft clay 3D</option>
+          <option value="pastel">Pastel (flat)</option>
+        </select>
+        <h2 class="mt">Layers</h2>
+        <div id="layer-list"></div>
+        <label class="check"><input id="tog-buildings" type="checkbox" checked> 3D buildings</label>
+        <label class="check"><input id="tog-orbit" type="checkbox"> Slow orbit when idle</label>
+        <label class="check"><input id="tog-intro" type="checkbox" checked> Opening screen</label>
+        <button id="geo-recheck" class="pin-btn" style="margin-top:6px" title="Look up each pin's position again (Wikipedia / OpenStreetMap). Pins you dragged yourself are not moved.">Re-check pin positions</button>
+        <h2 class="mt">Go to</h2>
+        <div id="views" class="chips"></div>
+      </section>
+
+      <p id="status" class="status"></p>
+    </div>
+  </aside>
+
+  <!-- Library (bundled locally so the app works by double-clicking index.html) -->
+  <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
+
+  <!-- Settings and map style -->
+  <script src="js/config.js"></script>
+  <script src="js/pastel-style.js"></script>
+  <script src="js/clay-style.js"></script>
+
+  <!-- Trip data (edited in the app; "Save file" buttons download updated copies) -->
+  <script src="data/places.js"></script>
+  <script src="data/plan.js"></script>
+  <script src="data/disney.js"></script>
+  <script src="data/metro.js"></script>
+  <script src="js/store.js"></script>
+
+  <!-- App core, then features -->
+  <script src="js/app.js"></script>
+  <script src="js/layers/places.js"></script>
+  <script src="js/metro.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/geocode.js"></script>
+  <script src="js/disney.js"></script>
+  <!-- Floating main menu (css/nav.css); keep it last so it sees every tab -->
+  <script src="js/nav.js"></script>
+
+  <script>TripMap.start();</script>
+</body>
+</html>

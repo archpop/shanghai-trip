@@ -1,0 +1,114 @@
+/* Floating main menu + responsive proportions (2026-12-06). Loaded after style.css and disney.css.
+   Sizes scale with the window so PC and phone keep the same balance between map, menu, panel and card:
+     >= 1280px  menu centred on the window, panel and card ~26% of the width each
+     961-1279   menu centred over the map area to the right of the panel
+     601-960    menu centred on top, panel and card start below it
+     <= 600     phone: menu spans the top, panel is the bottom sheet, dropdowns open full width */
+:root {
+  --panel-w: clamp(320px, 26vw, 400px);
+  --card-w: clamp(300px, 25vw, 380px);
+  --nav-h: 48px;
+  --nav-gap: 14px;
+  --below-nav: calc(var(--nav-gap) + var(--nav-h) + 12px);
+}
+
+/* the bar replaces the panel's tab strip; app.js still uses those tab buttons behind the scenes */
+.has-topnav .panel .tabs { display: none; }
+.panel__section { margin-left: 10px; margin-right: auto; padding: 2px 10px; border-radius: 999px; background: var(--acid); color: var(--ink);
+  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.panel__section:empty { display: none; }
+
+/* ---------- the bar ---------- */
+.topnav { position: absolute; top: var(--nav-gap); left: 50%; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 28px); }
+.tn-list { display: flex; align-items: center; gap: 2px; margin: 0; padding: 4px; list-style: none; height: var(--nav-h);
+  background: rgba(251, 248, 242, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 10px 30px rgba(80, 40, 25, .16), 0 2px 6px rgba(80, 40, 25, .08); }
+.tn-item { position: relative; height: 100%; }
+.tn-btn { display: flex; align-items: center; gap: 7px; height: 100%; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: none;
+  font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink); cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+.tn-btn:hover, .tn-item.open .tn-btn { background: var(--bone-dim); }
+.tn-item.active .tn-btn { background: var(--acid); color: var(--ink); font-weight: 600; box-shadow: 0 1px 0 rgba(43,35,32,.25) inset; }
+.tn-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; box-shadow: 0 0 0 5px var(--acid); }
+.tn-ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tn-item:not(.active) .tn-ico { color: var(--clay); }
+.tn-caret { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .55; transition: transform .2s ease; }
+.tn-item.open .tn-caret { transform: rotate(180deg); }
+
+/* ---------- dropdowns ---------- */
+.tn-drop { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); min-width: 240px; max-width: 300px;
+  max-height: calc(100dvh - 110px); overflow: auto; overscroll-behavior: contain; padding: 6px;
+  background: var(--bone-hi); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px rgba(80, 40, 25, .20), 0 2px 6px rgba(80, 40, 25, .08);
+  animation: tn-in .16s ease both; }
+.tn-drop[hidden] { display: none; }
+/* invisible bridge so the mouse can travel from the button into the menu */
+.tn-drop::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+@keyframes tn-in { from { opacity: 0; transform: translate(-50%, -4px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.tn-entry { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none;
+  font: inherit; font-size: 13px; color: var(--ink); text-align: left; cursor: pointer; }
+.tn-entry:hover, .tn-entry:focus-visible { background: var(--bone-dim); outline: none; }
+.tn-entry:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
+.tn-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tn-text small { font-size: 11px; color: var(--muted); }
+.tn-head { padding: 10px 10px 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.tn-sep { height: 1px; margin: 5px 8px; background: var(--line); }
+.tn-mark { flex: none; width: 15px; height: 15px; margin-top: 1px; border: 1.5px solid #a89a8e; background: var(--bone-hi); }
+.tn-mark--radio { border-radius: 50%; }
+.tn-mark--check { border-radius: 4px; }
+.tn-entry.on .tn-mark { background: var(--acid); border-color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--bone-hi); }
+.tn-entry.on .tn-mark--check { box-shadow: none; background: var(--acid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.5l4.5-5' fill='none' stroke='%232b2320' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat; }
+
+/* ---------- desktop proportions ---------- */
+@media (min-width: 601px) {
+  .panel { width: var(--panel-w); }
+  .card { width: var(--card-w); top: var(--below-nav); }
+  /* panel title row stays on one line at the narrower widths */
+  .panel__head h1 { font-size: clamp(19px, 1.6vw, 24px); }
+}
+@media (min-width: 1600px) {
+  .panel, .card { font-size: 14px; }
+  .tn-btn { font-size: 14.5px; padding: 0 18px 0 15px; }
+  :root { --nav-h: 52px; }
+}
+/* between 961 and 1279 the window centre would sit on the panel: centre over the map area instead */
+@media (min-width: 961px) and (max-width: 1279px) {
+  .topnav { left: calc(14px + var(--panel-w) + (100% - 14px - var(--panel-w) - 56px) / 2); max-width: calc(100% - var(--panel-w) - 84px); }
+}
+/* tablet / small laptop: menu on top, panel and card start below it */
+@media (min-width: 601px) and (max-width: 960px) {
+  :root { --panel-w: 320px; --card-w: 310px; }
+  .panel { top: var(--below-nav); max-height: calc(100% - var(--below-nav) - 14px); }
+  .maplibregl-ctrl-top-right { top: calc(var(--below-nav) - 14px); }
+  .tn-btn { padding: 0 11px 0 10px; gap: 6px; font-size: 13px; }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+  .tn-caret { display: none; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 600px) {
+  :root { --nav-h: 54px; --nav-gap: 8px; }
+  .topnav { left: 8px; right: 8px; transform: none; max-width: none; top: calc(var(--nav-gap) + env(safe-area-inset-top)); }
+  .tn-list { border-radius: 18px; padding: 4px; gap: 2px; }
+  .tn-item { flex: 1; min-width: 0; position: static; }
+  .tn-btn { flex-direction: column; justify-content: center; gap: 2px; width: 100%; padding: 0 2px; border-radius: 14px; font-size: 10.5px; }
+  .tn-ico { width: 20px; height: 20px; }
+  .tn-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .tn-caret { display: none; }
+  .tn-drop { position: absolute; left: 0; right: 0; top: calc(100% + 8px); transform: none;
+    min-width: 0; max-width: none; max-height: 62dvh; border-radius: 16px; animation-name: tn-in-phone; }
+  @keyframes tn-in-phone { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .tn-entry { padding: 11px 12px; font-size: 14px; min-height: 44px; }
+  /* map buttons sit under the bar; the panel head no longer needs its big title */
+  .maplibregl-ctrl-top-right { top: calc(var(--nav-h) + var(--nav-gap) + 4px + env(safe-area-inset-top)); }
+  .panel__head h1 { font-size: 18px; }
+  .panel.sheet-full { height: calc(100dvh - var(--nav-h) - var(--nav-gap) - 16px); }
+}
+/* very narrow phones: icons only with short labels */
+@media (max-width: 360px) { .tn-btn { font-size: 9.5px; } }
+
+/* the opening screen covers everything; the place card on phone sits under the bar */
+body:has(#intro:not(.leaving)) .topnav { opacity: 0; pointer-events: none; }
+.topnav { transition: opacity .6s ease .2s; }
+
+@media (pointer: coarse) { .tn-entry { min-height: var(--target, 40px); } }
+@media (prefers-reduced-motion: reduce) { .tn-drop { animation: none; } .tn-caret, .tn-btn { transition: none; } }

@@ -1,0 +1,178 @@
+/* Shared trip data store: places + plan.
+   Edits are kept in this browser (localStorage); "Save file" downloads data files to make them permanent. */
+(function () {
+  var KEYS = { placesVersion: 'shanghaiTrip.placesVersion', places: 'shanghaiTrip.places.v1', plan: 'shanghaiTrip.plan.v1', ui: 'shanghaiTrip.ui.v1' };
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function load(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function uid(prefix) { return prefix + Math.random().toString(36).slice(2, 8); }
+
+  var TD = window.TripData = window.TripData || {};
+  var origPlaces = clone(TD.places || []);
+  var origPlan = clone(TD.plan || { days: [] });
+  ensureIds(origPlaces, true);
+
+  var places = load(KEYS.places);
+  var plan = load(KEYS.plan) || clone(origPlan);
+  if (!plan.days) plan.days = [];
+  var fileVersion = TD.placesVersion || '';
+  var savedVersion = load(KEYS.placesVersion) || '';
+  if (places && savedVersion !== fileVersion) {
+    // data/places.js was replaced since this browser saved its pins: use the new list,
+    // and keep plan stops whose place is still in it (matched by name).
+    var oldById = {}; places.forEach(function (p) { oldById[p.id] = p; });
+    var fresh = clone(origPlaces);
+    plan.days.forEach(function (d) {
+      d.stops = d.stops.map(function (s) {
+        var old = oldById[s.placeId], m = old && matchByName(old.name, fresh);
+        return m ? Object.assign(s, { placeId: m.id }) : null;
+      }).filter(Boolean);
+    });
+    // Pins you dragged yourself (manual) keep your position.
+    places.forEach(function (o) {
+      var m = o.manual && matchByName(o.name, fresh);
+      if (m) Object.assign(m, { lngLat: o.lngLat, manual: true });
+    });
+    places = fresh;
+    put(KEYS.places, places); put(KEYS.plan, plan);
+  }
+  if (!places) places = clone(origPlaces);
+  put(KEYS.placesVersion, fileVersion);
+  ensureIds(places);
+
+  function norm(s) { return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); }
+  function matchByName(name, list) {
+    var n = norm(name); if (!n) return null;
+    return list.filter(function (p) { return norm(p.name) === n; })[0] ||
+      list.filter(function (p) { var q = norm(p.name); return q.length > 4 && (n.indexOf(q) >= 0 || q.indexOf(n) >= 0); })[0] || null;
+  }
+
+  function ensureIds(list, deterministic) {
+    list.forEach(function (p, i) { if (!p.id) p.id = deterministic ? 'p' + (i + 1) : uid('p'); });
+    // places saved by an older version have no id: match them to the originals by name
+    if (!deterministic) list.forEach(function (p) {
+      if (p.id.length === 7) {
+        var o = origPlaces.filter(function (q) { return q.name === p.name; })[0];
+        if (o && !list.some(function (q) { return q.id === o.id; })) p.id = o.id;
+      }
+    });
+  }
+
+  var listeners = [];
+  function emit(what) { listeners.forEach(function (fn) { fn(what); }); }
+  function savePlaces() { put(KEYS.places, places); TD.places = places; emit('places'); }
+  function savePlan() { put(KEYS.plan, plan); TD.plan = plan; emit('plan'); }
+  TD.places = places; TD.plan = plan;
+
+  function byTime(a, b) { return (a.time || '99:99') < (b.time || '99:99') ? -1 : (a.time || '99:99') > (b.time || '99:99') ? 1 : 0; }
+
+  function download(filename, varName, data, comment, versionKey) {
+    var body = '/* ' + comment + ' Saved from the map on ' + new Date().toISOString().slice(0, 10) + '. */\n' +
+      'window.TripData = window.TripData || {};\n' +
+      (versionKey ? 'window.TripData.' + versionKey + ' = ' + JSON.stringify(TD[versionKey + '_saved'] || ('saved-' + Date.now())) + ';\n' : '') +
+      'window.TripData.' + varName + ' = ' + JSON.stringify(data, null, 2) + ';\n';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: 'text/javascript' }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  window.Store = {
+    on: function (fn) { listeners.push(fn); },
+    places: function () { return places; },
+    place: function (id) { return places.filter(function (p) { return p.id === id; })[0]; },
+    addPlace: function (p) { p.id = p.id || uid('p'); places.push(p); savePlaces(); return p; },
+    updatePlace: function (id, patch) { var p = this.place(id); if (p) { Object.assign(p, patch); savePlaces(); } },
+    removePlace: function (id) {
+      places = places.filter(function (p) { return p.id !== id; });
+      var touched = false;
+      plan.days.forEach(function (d) { var n = d.stops.length; d.stops = d.stops.filter(function (s) { return s.placeId !== id; }); touched = touched || n !== d.stops.length; });
+      savePlaces(); if (touched) savePlan();
+    },
+    resetPlaces: function () { del(KEYS.places); places = clone(origPlaces); savePlaces(); del(KEYS.places); },
+    downloadPlaces: function () { download('places.js', 'places', places, 'Trip places. category: sight | attraction | food | shopping | hotel | transport.', 'placesVersion'); },
+
+    plan: function () { return plan; },
+    day: function (id) { return plan.days.filter(function (d) { return d.id === id; })[0]; },
+    addDay: function () {
+      var last = plan.days[plan.days.length - 1];
+      var date = last && last.date ? nextDate(last.date) : new Date().toISOString().slice(0, 10);
+      var d = { id: uid('d'), date: date, title: '', stops: [] };
+      plan.days.push(d); savePlan(); return d;
+    },
+    updateDay: function (id, patch) { var d = this.day(id); if (d) { Object.assign(d, patch); sortDays(); savePlan(); } },
+    removeDay: function (id) { plan.days = plan.days.filter(function (d) { return d.id !== id; }); savePlan(); },
+    addStop: function (dayId, placeId, time, end, note) {
+      var d = this.day(dayId); if (!d) return;
+      var U = window.TripUI;
+      if (!time) {   // no start: begin when the previous stop ends
+        var last = d.stops[d.stops.length - 1];
+        if (last && (last.end || last.time)) time = last.end || U.fromMin(U.toMin(last.time) + 60);
+      }
+      if (time && !end) end = U.fromMin(U.toMin(time) + 60);   // default 1 hour
+      d.stops.push({ placeId: placeId, time: time || '', end: end || '', note: note || '' }); d.stops.sort(byTime); savePlan();
+    },
+    updateStop: function (dayId, idx, patch) { var d = this.day(dayId); if (d && d.stops[idx]) { Object.assign(d.stops[idx], patch); d.stops.sort(byTime); savePlan(); } },
+    removeStop: function (dayId, idx) { var d = this.day(dayId); if (d) { d.stops.splice(idx, 1); savePlan(); } },
+    // Drag-and-drop: move a stop to another position (same or another day).
+    // The day's start times stay as "slots" in order, each stop keeps its duration,
+    // and a stop never starts before the previous one ends.
+    moveStop: function (fromDayId, fromIdx, toDayId, toIdx) {
+      var a = this.day(fromDayId), b = this.day(toDayId); if (!a || !b || !a.stops[fromIdx]) return;
+      if (a === b && fromIdx === toIdx) return;
+      var U = window.TripUI;
+      var s = a.stops.splice(fromIdx, 1)[0];
+      toIdx = Math.max(0, Math.min(toIdx, b.stops.length));
+      // the target day's start times are the slots; a stop coming from another day gets a new slot
+      var slots = b.stops.map(function (x) { return U.toMin(x.time); }).filter(function (x) { return x != null; }).sort(function (x, y) { return x - y; });
+      if (a !== b) slots.splice(Math.min(toIdx, slots.length), 0, null);
+      else slots = slots.concat(U.toMin(s.time) != null ? [U.toMin(s.time)] : []).sort(function (x, y) { return x - y; });
+      b.stops.splice(toIdx, 0, s);
+      reflow(b, slots); savePlan();
+    },
+    // Drag-and-drop: move a day. Its stops move to the date of the slot it lands on
+    // (the dates stay in calendar order, the contents swap places).
+    moveDay: function (fromIdx, toIdx) {
+      var days = plan.days; if (!days[fromIdx] || fromIdx === toIdx) return;
+      var dates = days.map(function (d) { return d.date || ''; }).sort();
+      var d = days.splice(fromIdx, 1)[0];
+      days.splice(Math.max(0, Math.min(toIdx, days.length)), 0, d);
+      days.forEach(function (x, i) { x.date = dates[i]; });
+      savePlan();
+    },
+    resetPlan: function () { del(KEYS.plan); plan = clone(origPlan); savePlan(); del(KEYS.plan); },
+    downloadPlan: function () { download('plan.js', 'plan', plan, 'Travel plan.'); },
+
+    ui: function () { return load(KEYS.ui) || {}; },
+    setUi: function (patch) { put(KEYS.ui, Object.assign(this.ui(), patch)); }
+  };
+
+  // Give the stops of a day times that follow their order: stop i takes slot i (a start time),
+  // keeps its own duration, and never starts before the previous stop ends.
+  function reflow(d, slots) {
+    var U = window.TripUI, prevEnd = null;
+    d.stops.forEach(function (s, i) {
+      var st = U.toMin(s.time), en = U.toMin(s.end);
+      var slot = i < slots.length ? slots[i] : undefined;
+      if (st == null && slot == null && prevEnd == null) return;   // untimed: leave as is
+      var dur = st != null && en != null && en > st ? en - st : 60;
+      var start = slot;
+      if (start == null) {
+        if (prevEnd != null) start = prevEnd;
+        else {   // first stop of the day with no slot: end before the next one starts
+          var next = slots.slice(i + 1).filter(function (x) { return x != null; })[0];
+          start = next != null ? (st != null ? Math.min(st, next - dur) : next - dur) : st;
+          if (start == null) return;
+          start = Math.max(0, start);
+        }
+      }
+      if (prevEnd != null && start < prevEnd) start = prevEnd;
+      s.time = U.fromMin(start);
+      s.end = st != null && en == null ? '' : U.fromMin(start + dur);
+      prevEnd = start + dur;
+    });
+  }
+  function sortDays() { plan.days.sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; }); }
+  function nextDate(s) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+})();
