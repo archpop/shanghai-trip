@@ -16,6 +16,7 @@
     transport: '<rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l1.5-3.5M15 20l-1.5-3.5"/><circle cx="9.5" cy="13.3" r=".6"/><circle cx="14.5" cy="13.3" r=".6"/>',
     disney: '<path d="M4 20h16M6 20v-7l3-3 3 3 3-3 3 3v7M12 4v6M10 6h4"/>',
     view: '<path d="M12 4 3 8.5l9 4.5 9-4.5z"/><path d="m3 13 9 4.5 9-4.5"/>',
+    trip: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/>',
     menu: '<path d="M5 8h14M5 12h14M5 16h14"/>'
   };
   var CARET = '<svg class="tn-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
@@ -85,6 +86,10 @@
         { label: 'Park day planner', hint: 'Your ride order and times', run: function () { showTab('disney'); reveal(q('#pane-disney .dz-day'), 'full'); } },
         { label: 'Rides and shows', hint: 'Filter by land, height, wait', run: function () { showTab('disney'); var h = [].slice.call(document.querySelectorAll('#pane-disney h2')).filter(function (x) { return /attractions/i.test(x.textContent); })[0]; reveal(h, 'full'); } }
       ];
+    } },
+    // Sign-in, shared trips and plan modes (js/cloud.js)
+    trip: { label: 'Trip', icon: 'trip', items: function () {
+      return window.TripCloud ? TripCloud.menuItems() : [{ label: 'Plan together', run: function () { showTab('trip'); } }];
     } },
     view: { label: 'View', icon: 'view', items: function () {
       var list = [{ label: 'View settings', run: function () { showTab('view'); } }, { head: 'Map style' }];
@@ -322,7 +327,8 @@
       else insertMenu({ id: def.id, label: def.label, icon: def.icon || def.id, tab: def.tab || null, items: def.items || function () { return []; }, extra: [] }, def.after);
       build(); return true;
     },
-    open: open, close: close, showTab: showTab, refresh: function () { collect(); build(); }
+    open: open, close: close, showTab: showTab, refresh: function () { collect(); build(); },
+    refreshOpen: function () { if (bar && openId) fill(find(openId)); }
   };
 
   // Build the bar before the map is created, so the first "fit to pins" already leaves room for it;
