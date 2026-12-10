@@ -61,8 +61,15 @@
 
   var listeners = [];
   function emit(what) { listeners.forEach(function (fn) { fn(what); }); }
-  function savePlaces() { put(KEYS.places, places); TD.places = places; emit('places'); }
-  function savePlan() { put(KEYS.plan, plan); TD.plan = plan; emit('plan'); }
+  // Online trips (js/cloud.js) attach a "sink": while attached, places and plan come from the trip
+  // and every edit is handed to sink.savePlaces / sink.savePlan instead of this browser's storage.
+  var sink = null;
+  function savePlaces() { if (sink) sink.savePlaces(places); else put(KEYS.places, places); TD.places = places; emit('places'); }
+  function savePlan() { if (sink) sink.savePlan(plan); else put(KEYS.plan, plan); TD.plan = plan; emit('plan'); }
+  function loadLocal() {
+    places = load(KEYS.places) || clone(origPlaces); ensureIds(places);
+    plan = load(KEYS.plan) || clone(origPlan); if (!plan.days) plan.days = [];
+  }
   TD.places = places; TD.plan = plan;
 
   function byTime(a, b) { return (a.time || '99:99') < (b.time || '99:99') ? -1 : (a.time || '99:99') > (b.time || '99:99') ? 1 : 0; }
@@ -90,7 +97,7 @@
       plan.days.forEach(function (d) { var n = d.stops.length; d.stops = d.stops.filter(function (s) { return s.placeId !== id; }); touched = touched || n !== d.stops.length; });
       savePlaces(); if (touched) savePlan();
     },
-    resetPlaces: function () { del(KEYS.places); places = clone(origPlaces); savePlaces(); del(KEYS.places); },
+    resetPlaces: function () { if (!sink) del(KEYS.places); places = clone(origPlaces); savePlaces(); if (!sink) del(KEYS.places); },
     downloadPlaces: function () { download('places.js', 'places', places, 'Trip places. category: sight | attraction | food | shopping | hotel | transport.', 'placesVersion'); },
 
     plan: function () { return plan; },
@@ -141,8 +148,31 @@
       days.forEach(function (x, i) { x.date = dates[i]; });
       savePlan();
     },
-    resetPlan: function () { del(KEYS.plan); plan = clone(origPlan); savePlan(); del(KEYS.plan); },
+    resetPlan: function () { if (!sink) del(KEYS.plan); plan = clone(origPlan); savePlan(); if (!sink) del(KEYS.plan); },
     downloadPlan: function () { download('plan.js', 'plan', plan, 'Travel plan.'); },
+
+    // ---------- online trips (js/cloud.js) ----------
+    // attach({ label, places (null = built-in list), plan, savePlaces(list), savePlan(plan) })
+    attach: function (src) {
+      sink = src;
+      places = src.places ? clone(src.places) : clone(origPlaces); ensureIds(places);
+      plan = src.plan ? clone(src.plan) : { days: [] }; if (!plan.days) plan.days = [];
+      TD.places = places; TD.plan = plan; emit('places'); emit('plan'); emit('source');
+    },
+    // back to this device's own pins and plan
+    detach: function () {
+      if (!sink) return;
+      sink = null; loadLocal(); TD.places = places; TD.plan = plan; emit('places'); emit('plan'); emit('source');
+    },
+    // a co-traveller changed the trip: show it without sending it back
+    setRemote: function (what, data) {
+      if (!sink) return;
+      if (what === 'plan') { plan = clone(data || { days: [] }); if (!plan.days) plan.days = []; TD.plan = plan; emit('plan'); }
+      if (what === 'places') { places = data ? clone(data) : clone(origPlaces); ensureIds(places); TD.places = places; emit('places'); }
+    },
+    source: function () { return sink ? sink.label || 'online' : null; },
+    localPlan: function () { return load(KEYS.plan) || clone(origPlan); },
+    localPlaces: function () { return load(KEYS.places) || clone(origPlaces); },
 
     ui: function () { return load(KEYS.ui) || {}; },
     setUi: function (patch) { put(KEYS.ui, Object.assign(this.ui(), patch)); }

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/disney.css">
   <link rel="stylesheet" href="css/nav.css">
   <link rel="stylesheet" href="css/metro.css">
+  <link rel="stylesheet" href="css/cloud.css">
 </head>
 <body>
   <div id="map"></div>
@@ -41,6 +42,7 @@
         <button data-tab="transport">Transport</button>
         <button data-tab="disney">Disney</button>
         <button data-tab="view">View</button>
+        <button data-tab="trip">Trip</button>
       </nav>
 
       <!-- Pins tab: filled by js/layers/places.js -->
@@ -71,6 +73,9 @@
         <div id="views" class="chips"></div>
       </section>
 
+      <!-- Trip tab (sign-in, shared trips, Co-Plan / My plan / Compare): filled by js/cloud.js -->
+      <section id="pane-trip" class="tab-pane" hidden></section>
+
       <p id="status" class="status"></p>
     </div>
   </aside>
@@ -99,6 +104,10 @@
   <script src="js/detail.js"></script>
   <script src="js/geocode.js"></script>
   <script src="js/disney.js"></script>
+  <!-- Sign-in and shared trips (optional: needs js/cloud-config.js filled in; works offline without it) -->
+  <script src="vendor/supabase/supabase.js"></script>
+  <script src="js/cloud-config.js"></script>
+  <script src="js/cloud.js"></script>
   <!-- Floating main menu (css/nav.css); keep it last so it sees every tab -->
   <script src="js/nav.js"></script>
 

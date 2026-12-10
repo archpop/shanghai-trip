@@ -1,7 +1,7 @@
 /* Floating main menu + responsive proportions (2026-12-06). Loaded after style.css and disney.css.
    Sizes scale with the window so PC and phone keep the same balance between map, menu, panel and card:
-     >= 1280px  menu centred on the window, panel and card ~26% of the width each
-     961-1279   menu centred over the map area to the right of the panel
+     >= 1440px  menu centred on the window, panel and card ~26% of the width each
+     961-1439   menu centred over the map area to the right of the panel
      601-960    menu centred on top, panel and card start below it
      <= 600     phone: menu spans the top, panel is the bottom sheet, dropdowns open full width */
 :root {
@@ -69,9 +69,14 @@
   .tn-btn { font-size: 14.5px; padding: 0 18px 0 15px; }
   :root { --nav-h: 52px; }
 }
-/* between 961 and 1279 the window centre would sit on the panel: centre over the map area instead */
-@media (min-width: 961px) and (max-width: 1279px) {
+/* between 961 and 1439 the window centre would sit on the panel (six menus since the Trip tab): centre over the map area instead */
+@media (min-width: 961px) and (max-width: 1439px) {
   .topnav { left: calc(14px + var(--panel-w) + (100% - 14px - var(--panel-w) - 56px) / 2); max-width: calc(100% - var(--panel-w) - 84px); }
+}
+/* small laptops: six menus have to fit beside the panel */
+@media (min-width: 961px) and (max-width: 1199px) {
+  .tn-btn { padding: 0 10px 0 9px; gap: 5px; font-size: 13px; }
+  .tn-caret { display: none; }
 }
 /* tablet / small laptop: menu on top, panel and card start below it */
 @media (min-width: 601px) and (max-width: 960px) {

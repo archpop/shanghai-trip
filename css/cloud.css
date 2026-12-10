@@ -1,0 +1,126 @@
+/* Trip tab: sign-in, shared trips, Co-Plan / My plan / Compare (js/cloud.js), 2026-12-06.
+   Same palette rules as style.css: acid green only as a fill under ink text, clay red for primary actions. */
+
+/* segmented control (sign in / create, Co-Plan / My plan / Compare) */
+.seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bone-dim); margin: 2px 0 10px; }
+.seg button { flex: 1; border: 0; background: none; padding: 6px 8px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: var(--acid); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(43, 35, 32, .15); }
+
+.cl-lead { margin: 0 0 10px; line-height: 1.45; }
+.cl-box { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--clay-soft); line-height: 1.45; }
+.cl-box--acid { background: var(--acid-soft); }
+.cl-msg { margin: 8px 0; padding: 8px 10px; border-radius: 10px; line-height: 1.4; }
+.cl-msg--ok { background: var(--acid-soft); color: var(--ink); }
+.cl-msg--err { background: var(--clay-soft); color: var(--clay-deep); }
+
+.cl-form { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; }
+.cl-form label:not(.check) { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.cl-form input:not([type=checkbox]), .cl-link {
+  font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bone-hi); color: var(--text); min-width: 0; }
+.cl-form input:focus, .cl-link:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 2px var(--clay-soft); }
+.cl-form .pin-btn { align-self: flex-start; }
+.cl-form .pin-btn--wide { align-self: stretch; padding: 8px; font-weight: 600; }
+.cl-inline { display: flex; align-items: flex-end; gap: 6px; flex-direction: row; }
+.cl-inline label, .cl-inline .cl-link { flex: 1; }
+.cl-inline .pin-btn { flex: none; padding-top: 7px; padding-bottom: 7px; }
+.cl-wrap { flex-wrap: wrap; }
+
+/* me / travellers */
+.cl-me { display: flex; align-items: center; gap: 10px; padding: 4px 0 2px; position: relative; }
+.cl-avatar { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--clay); color: #fff; font-weight: 600; font-size: 13px; }
+.cl-me__name { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.cl-me__name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-me__name span { color: var(--muted); font-size: 11px; }
+.cl-acct > summary { list-style: none; }
+.cl-acct > summary::-webkit-details-marker { display: none; }
+.cl-acct[open] > summary { background: var(--bone-dim); }
+.cl-acct[open] { position: static; }
+.cl-acct[open] > :not(summary) { margin-top: 8px; }
+.cl-acct[open] { flex-basis: 100%; }
+.cl-me:has(.cl-acct[open]) { flex-wrap: wrap; }
+.cl-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cl-people li { display: flex; align-items: center; gap: 9px; }
+.cl-people .cl-avatar { width: 26px; height: 26px; font-size: 12px; background: var(--ink); }
+.cl-count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--acid); color: var(--ink); text-align: center; letter-spacing: 0; }
+
+/* trips list */
+.cl-trips { display: flex; flex-direction: column; gap: 5px; }
+.cl-trip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bone-hi); font: inherit; color: var(--text); cursor: pointer; }
+.cl-trip span { font-size: 11px; color: var(--muted); }
+.cl-trip:hover { border-color: var(--clay); }
+.cl-trip.on { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--acid), 0 0 0 1px var(--ink); }
+.cl-more { margin-top: 8px; }
+.cl-more > summary { cursor: pointer; color: var(--clay); font-weight: 500; font-size: 12px; padding: 4px 0; }
+.cl-more[open] > summary { margin-bottom: 8px; }
+.cl-more .cl-form + .cl-form { padding-top: 10px; border-top: 1px dashed var(--line); }
+
+.cl-mode { padding: 10px 12px; border-radius: 12px; background: var(--bone-hi); border: 1px solid var(--line); }
+.cl-mode p { margin: 0 0 8px; line-height: 1.45; }
+.cl-mode .cl-now { display: inline-block; margin: 0; padding: 3px 10px; border-radius: 999px; background: var(--acid); color: var(--ink); font-size: 11.5px; font-weight: 600; }
+.cl-mode .cl-stats { margin: 8px 0 0; }
+.cl-pick { display: flex; flex-direction: column; margin-bottom: 8px; }
+.cl-code { font-family: ui-monospace, Consolas, monospace; letter-spacing: .04em; color: var(--ink); }
+.cl-linkbtn { color: var(--clay) !important; text-decoration: underline; font-size: 11px !important; }
+.cl-link { font-size: 11.5px; }
+
+/* ---------- source bar above the Plan tab ---------- */
+.plan-source { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 7px 8px 7px 10px; border-radius: 12px; background: var(--bone-dim); flex-wrap: wrap; }
+.plan-source[hidden], .panel__body:has(#pane-plan[hidden]) .plan-source { display: none; }
+.ps-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #a89a8e; }
+.plan-source--on .ps-dot { background: var(--acid); box-shadow: 0 0 0 2px var(--ink); }
+.plan-source--err .ps-dot { background: var(--clay); box-shadow: none; }
+.ps-text { display: flex; flex-direction: column; flex: 1 1 120px; min-width: 0; line-height: 1.25; }
+.ps-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-text span { font-size: 11px; color: var(--muted); }
+.plan-source--err .ps-text span { color: var(--clay-deep); }
+.plan-source .seg { margin: 0; flex: none; background: var(--bone-hi); }
+.plan-source .seg button { padding: 4px 9px; font-size: 11.5px; }
+.plan-source + .tab-pane { padding-top: 10px; }
+
+/* ---------- Compare overlay ---------- */
+.compare { position: absolute; z-index: 5; top: var(--below-nav, 76px); bottom: 14px; right: 14px; left: calc(14px + var(--panel-w, 340px) + 14px);
+  display: flex; flex-direction: column; background: var(--panel-bg); backdrop-filter: blur(10px); border-radius: 16px; box-shadow: var(--shadow); font-size: 12.5px; overflow: hidden; }
+.compare[hidden] { display: none; }
+.compare-open #detail { visibility: hidden; }
+.cmp-bar { display: flex; align-items: center; gap: 14px; padding: 12px 14px 10px 18px; border-bottom: 1px solid var(--line); }
+.cmp-bar h2 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.cmp-bar p { margin: 0; }
+.cmp-bar .icon-btn { margin-left: auto; font-size: 24px; line-height: 1; width: 36px; height: 36px; border-radius: 50%; }
+.cmp-bar .icon-btn:hover { background: var(--bone-dim); color: var(--ink); }
+.cmp-key { margin: 0 0 0 auto; color: var(--muted); font-size: 11px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.cmp-key .k { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-left: 6px; }
+.k.same, li.same { background: var(--acid); }
+.k.other-day, li.other-day { background: var(--acid-soft); }
+.k.only { background: var(--bone-hi); box-shadow: inset 0 0 0 1.5px var(--clay); }
+.cmp-grid { overflow: auto; padding: 0 14px 14px; }
+.cmp-row { display: grid; grid-template-columns: 88px repeat(var(--cols), minmax(170px, 1fr)); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cmp-head { position: sticky; top: 0; z-index: 1; background: var(--bone-hi); padding-top: 12px; }
+.cmp-head .cmp-col { display: flex; flex-direction: column; }
+.cmp-head .cmp-col b { font-size: 13px; }
+.cmp-head .cmp-col span { color: var(--muted); font-size: 11px; }
+.cmp-date { display: flex; flex-direction: column; }
+.cmp-date span { color: var(--muted); font-size: 11px; }
+.cmp-col i { display: block; color: var(--muted); font-size: 11.5px; margin-bottom: 4px; }
+.cmp-col ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.cmp-col li { padding: 3px 7px; border-radius: 7px; line-height: 1.3; display: flex; gap: 6px; }
+.cmp-col li.only { box-shadow: inset 0 0 0 1.5px var(--clay); background: var(--bone-hi); }
+.cmp-col li.cmp-none { color: var(--muted); }
+.cmp-t { flex: none; width: 36px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; padding-top: 1px; }
+li.same .cmp-t { color: var(--acid-ink); }
+.cmp-empty { color: var(--muted); }
+.cmp-copy { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.cmp-copy .pin-btn { font-size: 11px; padding: 2px 9px; }
+.cmp-nothing { padding: 20px 0; }
+
+@media (max-width: 960px) {
+  .compare { left: 14px; }
+}
+@media (max-width: 600px) {
+  .compare { left: 0; right: 0; bottom: 0; top: calc(var(--nav-h) + var(--nav-gap) + 8px + env(safe-area-inset-top)); border-radius: 16px 16px 0 0; }
+  .cmp-bar { flex-wrap: wrap; padding: 10px 10px 8px 14px; }
+  .cmp-key { order: 3; flex-basis: 100%; margin: 0; }
+  .cmp-row { grid-template-columns: 64px repeat(var(--cols), minmax(150px, 1fr)); gap: 8px; }
+  .cmp-date { position: sticky; left: 0; background: var(--bone-hi); z-index: 1; }
+  .seg button { padding: 8px 6px; }
+}

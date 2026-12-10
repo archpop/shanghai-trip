@@ -8,7 +8,7 @@ Colours: clay red (#b4472e, buttons and brand), bone white (#f3eee3 / #fbf8f2, s
 Double-click `index.html` (Chrome or Edge). No install or server needed; an internet connection is needed for map tiles.
 
 ## Controls
-- **Main menu:** the floating bar at the top (Pins, Plan, Transport, Disney, View). Click a section to open it in the panel and see its menu; hover with a mouse to peek. Keyboard: Tab to the bar, ← → between sections, ↓ into the menu, Esc closes. On a phone the bar spans the top and menus open full width.
+- **Main menu:** the floating bar at the top (Pins, Plan, Transport, Disney, View, Trip). Click a section to open it in the panel and see its menu; hover with a mouse to peek. Keyboard: Tab to the bar, ← → between sections, ↓ into the menu, Esc closes. On a phone the bar spans the top and menus open full width.
 - Right-drag (or Ctrl + drag) to tilt and rotate. Scroll to zoom.
 - **Opening screen** then a slow camera fly-in to the tilted 3D city (turn off under View).
 - **Place card:** click any pin to fly in and open its card (type, address, add to plan, links, remove). Use Prev/Next or the ← → keys to tour through places; Esc closes.
@@ -16,6 +16,7 @@ Double-click `index.html` (Chrome or Edge). No install or server needed; an inte
 - **Plan tab:** add days, then add stops with times from your pins (or from a pin's popup). "Show on map" shows the plan for one day or all days, with numbered stops and a route line. Drag the dotted handle on a stop to reorder it or move it to another day (times shift to follow the new order, each stop keeps its length); drag the handle on a day to reorder days (the stops move to that date). Works with mouse and touch; or focus a handle and press ↑/↓.
 - **Transport tab:** how to get between the stops of each day by walking and metro, updated whenever you add, move or reorder stops. Click a leg for step-by-step directions (station to walk to, line and direction, stops, where to change, where to get off, Chinese station names) and to see it on the map. Choose Fastest, Fewer changes or Less walking. Below that: show or hide metro lines and stations, highlight one line, or find a station by English or Chinese name. The Plan tab's travel line under each stop uses the same routes.
 - **Disney tab:** Shanghai Disneyland park map with numbered pins for 35 rides, shows and walk-throughs (land, ride type, minimum height, thrill level, typical wait, Premier Access). Filter by land, your shortest rider's height, rides or shows. Build a park day with + (or from a pin): times are worked out from walking and typical waits; tick DPA, type your own wait, or set a show time; drag or use the arrows to reorder; "Shortest walk" reorders for the least walking; "Add to trip plan" puts the Disneyland visit into a Plan day. City pins are hidden while this tab is open.
+- **Trip tab (plan together):** sign in with a username and password, make a trip, and invite co-travellers with a link, a code, or their username. Three ways to plan: **Co-Plan** (one plan everyone edits, changes show up for the others live), **My plan** (your own plan on the same trip; others can see it but only you edit it) and **Compare** (plans side by side by date, showing stops that match, stops only one plan has, and "→ Co-Plan" / "→ My plan" to copy a day across). Pins are shared by the whole trip. A bar above the Plan tab shows which plan you are editing. Needs a free Supabase project: see SETUP-ONLINE.md. Without it, or with "This device only", everything stays on this device as before.
 - **Find a pin:** type in the search box on the Pins tab (Enter opens the first match). Hovering a list row highlights its pin.
 - **Travel between stops:** each Plan stop shows the rough distance, the travel mode and its time to the next stop (straight line x 1.3, so a guide only). The trip uses walking (up to ~20 min), the metro, and train (Maglev + metro to and from PVG, or legs over 30 km); no taxis. On the map, walk legs are dotted, metro legs solid, train legs double-lined, the day header adds total travel, and a stop turns red ("tight") when the gap is shorter than the trip. The place card has a **Directions** button that opens Amap.
 - **Where am I:** the target button on the map shows your position (allow location when asked).
@@ -39,6 +40,10 @@ js/plan.js            Plan tab + plan overlay (numbered stops, route per day)
 js/metro.js           metro lines + stations on the map, journey planner, Transport tab (css/metro.css); TripMetro.route(a, b)
 js/nav.js             floating main menu (css/nav.css): sections come from the panel tabs; TripNav.add(menu, {label, run}) adds entries
 js/disney.js          Disneyland tab: park map, attraction pins, park-day planner (css/disney.css)
+js/cloud.js           Trip tab: sign-in, trips, invites, Co-Plan / My plan / Compare (css/cloud.css); attaches trips to Store
+js/cloud-config.js    Supabase project URL + publishable key (public values only) and the login e-mail domain
+supabase/setup.sql    database tables, row-level security, invite functions; run once in Supabase's SQL Editor
+vendor/supabase/      supabase-js 2.120.0 (MIT), bundled so the app needs no CDN
 data/places.js        trip places data
 data/plan.js          travel plan data
 data/metro.js         Shanghai Metro lines and 417 stations incl. Maglev and Airport Link (OpenStreetMap, WGS84, Dec 2026)
