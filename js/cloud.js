@@ -227,7 +227,19 @@
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: 'id=eq.' + id }, onTripChange)
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'trips', filter: 'id=eq.' + id }, function () { closeTrip(true); loadTrips(); say('The trip was deleted by its owner.', 'err'); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter: 'trip_id=eq.' + id }, reloadMembers)
-      .subscribe();
+      .subscribe(function (status) { if (status === 'SUBSCRIBED') catchUp(id); });
+  }
+  // Live updates only start once the channel is joined (and again after a dropped connection):
+  // fetch the trip once more then, so changes made in between are not missed.
+  function catchUp(id) {
+    Promise.all([sb.from('trips').select('*').eq('id', id).single(), sb.from('plans').select('*').eq('trip_id', id)]).then(function (rs) {
+      if (!S.trip || S.trip.id !== id) return;
+      if (rs[0].data) onTripChange({ new: rs[0].data });
+      (rs[1].data || []).forEach(function (row) {
+        var old = S.plans.filter(function (p) { return p.id === row.id; })[0];
+        if (!old || old.updated_at !== row.updated_at) onPlanChange({ eventType: 'UPDATE', new: row });
+      });
+    });
   }
   function onPlanChange(ev) {
     if (!S.trip) return;
