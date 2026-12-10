@@ -80,7 +80,8 @@
     S.state = 'loading'; render(); banner();
     sb.auth.getSession().then(function (r) {
       var sess = r.data && r.data.session;
-      if (sess) signedIn(sess.user); else { S.state = 'out'; render(); banner(); }
+      if (sess) { if (!(S.user && S.user.id === sess.user.id)) signedIn(sess.user); }   // the auth event may have got there first
+      else if (!S.user) { S.state = 'out'; render(); banner(); }
     }, function () { S.state = 'out'; render(); banner(); });
     sb.auth.onAuthStateChange(function (event, sess) {
       if (event === 'SIGNED_OUT') signedOut();
@@ -174,24 +175,28 @@
     }).catch(function (e) { clearJoin(); say(errText(e), 'err'); });
   }
 
+  var openSeq = 0;
   function openTrip(id, edit) {
     closeTrip(false);
     S.cmpIds = null;
+    var seq = ++openSeq;   // if another trip is opened meanwhile, this one stops
     return Promise.all([
       sb.from('trips').select('*').eq('id', id).single(),
       sb.from('trip_members').select('user_id, role, joined_at').eq('trip_id', id).order('joined_at'),
       sb.from('plans').select('*').eq('trip_id', id)
     ]).then(function (rs) {
       rs.forEach(function (r) { if (r.error) throw r.error; });
+      if (seq !== openSeq) return 'stale';
       S.trip = rs[0].data; S.plans = rs[2].data || [];
       return loadMembers(rs[1].data || []);
-    }).then(function () {
+    }).then(function (r) {
+      if (r === 'stale' || seq !== openSeq) return;
       setPrefs({ tripId: id });
       subscribe(id);
       if (edit === 'mine' && myPlan()) usePlan('mine'); else usePlan('co');
       S.section = S.editing;
       render();
-    }).catch(function (e) { S.trip = null; setPrefs({ tripId: null }); say(errText(e), 'err'); });
+    }).catch(function (e) { if (seq !== openSeq) return; closeTrip(true); say(errText(e), 'err'); });
   }
   function loadMembers(rows) {
     var ids = rows.map(function (m) { return m.user_id; });
@@ -222,7 +227,7 @@
 
   // ---------- live updates ----------
   function subscribe(id) {
-    channel = sb.channel('trip-' + id)
+    channel = sb.channel('trip-' + id + '-' + Math.random().toString(36).slice(2, 8))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'plans', filter: 'trip_id=eq.' + id }, onPlanChange)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: 'id=eq.' + id }, onTripChange)
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'trips', filter: 'id=eq.' + id }, function () { closeTrip(true); loadTrips(); say('The trip was deleted by its owner.', 'err'); })
