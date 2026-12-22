@@ -7,11 +7,12 @@
   <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261210b">
-  <link rel="stylesheet" href="css/disney.css?v=20261210b">
-  <link rel="stylesheet" href="css/nav.css?v=20261210b">
-  <link rel="stylesheet" href="css/metro.css?v=20261210b">
-  <link rel="stylesheet" href="css/cloud.css?v=20261210b">
+  <link rel="stylesheet" href="css/style.css?v=20261222a">
+  <link rel="stylesheet" href="css/disney.css?v=20261222a">
+  <link rel="stylesheet" href="css/nav.css?v=20261222a">
+  <link rel="stylesheet" href="css/metro.css?v=20261222a">
+  <link rel="stylesheet" href="css/food.css?v=20261222a">
+  <link rel="stylesheet" href="css/cloud.css?v=20261222a">
 </head>
 <body>
   <div id="map"></div>
@@ -38,6 +39,7 @@
     <div class="panel__body">
       <nav class="tabs">
         <button data-tab="pins">Pins</button>
+        <button data-tab="food">Restaurants</button>
         <button data-tab="plan">Plan</button>
         <button data-tab="transport">Transport</button>
         <button data-tab="disney">Disney</button>
@@ -47,6 +49,9 @@
 
       <!-- Pins tab: filled by js/layers/places.js -->
       <section id="pane-pins" class="tab-pane"></section>
+
+      <!-- Restaurants tab: filled by js/food.js -->
+      <section id="pane-food" class="tab-pane" hidden></section>
 
       <!-- Plan tab: filled by js/plan.js -->
       <section id="pane-plan" class="tab-pane" hidden></section>
@@ -84,32 +89,34 @@
   <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
 
   <!-- Settings and map style -->
-  <script src="js/config.js?v=20261210b"></script>
-  <script src="js/pastel-style.js?v=20261210b"></script>
-  <script src="js/clay-style.js?v=20261210b"></script>
+  <script src="js/config.js?v=20261222a"></script>
+  <script src="js/pastel-style.js?v=20261222a"></script>
+  <script src="js/clay-style.js?v=20261222a"></script>
 
   <!-- Trip data (edited in the app; "Save file" buttons download updated copies) -->
-  <script src="data/places.js?v=20261210b"></script>
-  <script src="data/plan.js?v=20261210b"></script>
-  <script src="data/disney.js?v=20261210b"></script>
-  <script src="data/metro.js?v=20261210b"></script>
-  <script src="js/store.js?v=20261210b"></script>
+  <script src="data/places.js?v=20261222a"></script>
+  <script src="data/plan.js?v=20261222a"></script>
+  <script src="data/disney.js?v=20261222a"></script>
+  <script src="data/restaurants.js?v=20261222a"></script>
+  <script src="data/metro.js?v=20261222a"></script>
+  <script src="js/store.js?v=20261222a"></script>
 
   <!-- App core, then features -->
-  <script src="js/app.js?v=20261210b"></script>
-  <script src="js/layers/places.js?v=20261210b"></script>
-  <script src="js/metro.js?v=20261210b"></script>
-  <script src="js/plan.js?v=20261210b"></script>
-  <script src="js/photos.js?v=20261210b"></script>
-  <script src="js/detail.js?v=20261210b"></script>
-  <script src="js/geocode.js?v=20261210b"></script>
-  <script src="js/disney.js?v=20261210b"></script>
+  <script src="js/app.js?v=20261222a"></script>
+  <script src="js/layers/places.js?v=20261222a"></script>
+  <script src="js/metro.js?v=20261222a"></script>
+  <script src="js/plan.js?v=20261222a"></script>
+  <script src="js/photos.js?v=20261222a"></script>
+  <script src="js/detail.js?v=20261222a"></script>
+  <script src="js/geocode.js?v=20261222a"></script>
+  <script src="js/food.js?v=20261222a"></script>
+  <script src="js/disney.js?v=20261222a"></script>
   <!-- Sign-in and shared trips (optional: needs js/cloud-config.js filled in; works offline without it) -->
   <script src="vendor/supabase/supabase.js"></script>
-  <script src="js/cloud-config.js?v=20261210b"></script>
-  <script src="js/cloud.js?v=20261210b"></script>
+  <script src="js/cloud-config.js?v=20261222a"></script>
+  <script src="js/cloud.js?v=20261222a"></script>
   <!-- Floating main menu (css/nav.css); keep it last so it sees every tab -->
-  <script src="js/nav.js?v=20261210b"></script>
+  <script src="js/nav.js?v=20261222a"></script>
 
   <script>TripMap.start();</script>
 </body>

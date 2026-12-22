@@ -12,6 +12,7 @@
 
   var ICON = {
     pins: '<path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+    food: '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5V13H17"/>',
     plan: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M9 3v4M15 3v4"/>',
     transport: '<rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l1.5-3.5M15 20l-1.5-3.5"/><circle cx="9.5" cy="13.3" r=".6"/><circle cx="14.5" cy="13.3" r=".6"/>',
     disney: '<path d="M4 20h16M6 20v-7l3-3 3 3 3-3 3 3v7M12 4v6M10 6h4"/>',
@@ -54,6 +55,14 @@
         { sep: true },
         { label: 'Save pins file', hint: 'Download places.js', run: function () { clickIn('pins', '#pin-save'); } }
       ];
+    } },
+    // Restaurants and their branches (js/food.js)
+    food: { label: 'Restaurants', icon: 'food', items: function () {
+      if (!window.TripFood) return [{ label: 'Restaurants', run: function () { showTab('food'); } }];
+      function go(id) { return function () { showTab('food'); TripFood.choose(id); }; }
+      return [{ label: 'All restaurants', radio: true, checked: TripFood.picked() === 'all', run: go('all') }, { head: 'One restaurant' }].concat(TripFood.list().map(function (r) {
+        return { label: r.name, hint: TripFood.count(r.branches.length), radio: true, checked: TripFood.picked() === r.id, run: go(r.id) };
+      }));
     } },
     plan: { label: 'Plan', icon: 'plan', items: function () {
       var days = window.Store ? Store.plan().days : [];
