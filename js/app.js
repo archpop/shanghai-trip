@@ -60,6 +60,14 @@
     return [[w - pad, s - pad], [e + pad, n + pad]];
   }
   function padBounds(b, d) { return [[b[0][0] - d, b[0][1] - d], [b[1][0] + d, b[1][1] + d]]; }
+  // The camera limit also has to reach restaurant branches outside the pinned area (Restaurants tab).
+  function withRestaurants(b) {
+    var w = b[0][0], s = b[0][1], e = b[1][0], n = b[1][1];
+    ((window.TripData || {}).restaurants || []).forEach(function (r) {
+      r.branches.forEach(function (x) { w = Math.min(w, x.lngLat[0]); e = Math.max(e, x.lngLat[0]); s = Math.min(s, x.lngLat[1]); n = Math.max(n, x.lngLat[1]); });
+    });
+    return [[w, s], [e, n]];
+  }
   function fitPins(duration) {
     if (!placeBounds) return;
     map.fitBounds(placeBounds, { padding: TripUI.mapPadding(40), pitch: C.tour.pitch, bearing: C.tour.bearing, duration: duration || 0, essential: true });
@@ -94,7 +102,7 @@
     map = new maplibregl.Map({
       container: 'map', style: styleFor(state.mapStyle),
       center: C.view.center, zoom: C.view.zoom, pitch: C.view.pitch, bearing: C.view.bearing,
-      maxPitch: 70, maxBounds: placeBounds ? padBounds(placeBounds, 0.08) : C.maxBounds,
+      maxPitch: 70, maxBounds: placeBounds ? padBounds(withRestaurants(placeBounds), 0.08) : C.maxBounds,
       attributionControl: { compact: true, customAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }
     });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');

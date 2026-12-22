@@ -1,0 +1,40 @@
+/* Restaurants tab (js/food.js) */
+.food-pick { margin-bottom: 4px; }
+.food-pick button { opacity: 1; }
+.food-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c); }
+.food-rest { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.food-rest h3 { margin: 0; font-family: var(--serif); font-size: 16px; font-weight: 600; }
+.food-rest h3 span { font-family: inherit; font-size: 13px; font-weight: 400; color: var(--muted); }
+.food-dish { margin: 2px 0; font-size: 12.5px; }
+.food-list { max-height: none; margin-top: 6px; }
+.food-list li { align-items: flex-start; }
+.food-list li .link { text-align: left; }
+.food-list li small { display: block; margin-top: 1px; font-size: 11px; color: var(--muted); }
+.food-num { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 11px; }
+.food-warn, .food-pop .food-warn, .food-list li small.food-warn { color: var(--clay); }
+.food-src { margin-top: 12px; }
+
+/* Map: only branches while this tab is open */
+#map.food-mode .place-marker-wrap, #map.food-mode .plan-marker { display: none; }
+.food-pin-wrap { cursor: pointer; }
+.food-pin-wrap:hover, .food-pin-wrap.hl { z-index: 4; }
+.food-pin-wrap.active { z-index: 5; }
+.food-pin { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; border: 2px solid var(--bone-hi);
+  font-size: 12px; box-shadow: 0 2px 8px rgba(60, 40, 30, .4); transition: transform .15s; }
+.food-pin-wrap:hover .food-pin, .food-pin-wrap.hl .food-pin { transform: scale(1.2); }
+.food-pin-wrap.active .food-pin, .food-pin-wrap:focus-visible .food-pin { box-shadow: 0 0 0 3px var(--acid), 0 0 0 5px var(--ink); }
+.food-pin-wrap:focus-visible { outline: none; }
+#map .food-pin-wrap .place-label { bottom: 30px; }
+#map .food-pin-wrap:hover .place-label, #map .food-pin-wrap.hl .place-label, #map .food-pin-wrap:focus-visible .place-label,
+#map.labels-on .food-pin-wrap .place-label { opacity: 1; transform: translate(-50%, 0); }
+#map.labels-on .food-pin-wrap.active .place-label { opacity: 0; }
+
+.food-pop small { font-size: 11px; font-weight: 600; }
+.food-pop h3 { margin: 2px 0 0; font-family: var(--serif); font-size: 16px; }
+.food-pop p { margin: 6px 0; font-size: 12px; }
+.food-pop .food-zh { margin: 0 0 4px; color: var(--muted); }
+.food-add { display: flex; gap: 6px; }
+.food-add select { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bone-hi); color: var(--text); }
+.food-links { display: flex; gap: 14px; }
+.food-links a { color: var(--clay); }
+@media (pointer: coarse) { .food-links a { padding: 8px 0; } }
