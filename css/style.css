@@ -460,3 +460,9 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 .card__photo figcaption a { background: rgba(43,35,32,.55); }
 .tag { color: var(--bone-hi); }
 #map[data-style=clay] .maplibregl-canvas-container::after { opacity: .45; }
+
+/* locked pins */
+.pin-lock { display: inline-flex; flex: none; color: var(--muted); }
+.pin-lock svg, .card__lockmsg svg { width: 13px; height: 13px; flex: none; }
+.card__lock { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 8px; font-size: 12px; color: var(--muted); }
+.card__lockmsg { display: inline-flex; align-items: center; gap: 6px; }

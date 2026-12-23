@@ -21,18 +21,22 @@
   if (places && savedVersion !== fileVersion) {
     // data/places.js was replaced since this browser saved its pins: use the new list,
     // and keep plan stops whose place is still in it (matched by name).
+    // Pins are matched by id first (names can change), then by name.
     var oldById = {}; places.forEach(function (p) { oldById[p.id] = p; });
     var fresh = clone(origPlaces);
+    var inFresh = function (o) { return fresh.filter(function (p) { return p.id === o.id; })[0] || matchByName(o.name, fresh); };
+    // Pins you added yourself (+ Add pin, or a restaurant branch put in the plan) stay.
+    places.forEach(function (o) { if ((/^p[a-z0-9]{6}$/.test(o.id) || /^food-/.test(o.id)) && !inFresh(o)) fresh.push(o); });
     plan.days.forEach(function (d) {
       d.stops = d.stops.map(function (s) {
-        var old = oldById[s.placeId], m = old && matchByName(old.name, fresh);
+        var old = oldById[s.placeId], m = old && inFresh(old);
         return m ? Object.assign(s, { placeId: m.id }) : null;
       }).filter(Boolean);
     });
-    // Pins you dragged yourself (manual) keep your position.
+    // Pins you dragged yourself (manual) keep your position, unless the new list has a confirmed (locked) one.
     places.forEach(function (o) {
-      var m = o.manual && matchByName(o.name, fresh);
-      if (m) Object.assign(m, { lngLat: o.lngLat, manual: true });
+      var m = o.manual && inFresh(o);
+      if (m && m !== o && !m.locked) Object.assign(m, { lngLat: o.lngLat, manual: true });
     });
     places = fresh;
     put(KEYS.places, places); put(KEYS.plan, plan);
@@ -40,6 +44,28 @@
   if (!places) places = clone(origPlaces);
   put(KEYS.placesVersion, fileVersion);
   ensureIds(places);
+  upgrade(places);
+
+  // Pins saved before positions were confirmed and locked (an online trip keeps its own copy of the pins):
+  // take the confirmed name, position and address. Unlocking sets locked: false, so an unlocked pin is left alone.
+  function confirmed() {
+    var out = {};
+    origPlaces.forEach(function (p) { if (p.locked) out[p.id] = p; });
+    (TD.restaurants || []).forEach(function (r) { r.branches.forEach(function (b) { if (b.locked) out[b.id] = branchPlace(r, b); }); });
+    return out;
+  }
+  function branchPlace(r, b) {
+    return { id: b.id, name: r.name + ' (' + (b.zh || r.zh) + ')', zh: b.zh || r.zh, category: 'food', lngLat: b.lngLat.slice(), checked: b.locked ? 'amap' : 'address', locked: !!b.locked, address: b.address };
+  }
+  function upgrade(list) {
+    var ok = confirmed();
+    list.forEach(function (p) {
+      var c = ok[p.id]; if (!c || p.locked != null) return;
+      Object.assign(p, { name: c.name, zh: c.zh, lngLat: c.lngLat.slice(), address: c.address, checked: c.checked, locked: true });
+      delete p.manual;
+    });
+    return list;
+  }
 
   function norm(s) { return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, ''); }
   function matchByName(name, list) {
@@ -67,7 +93,7 @@
   function savePlaces() { if (sink) sink.savePlaces(places); else put(KEYS.places, places); TD.places = places; emit('places'); }
   function savePlan() { if (sink) sink.savePlan(plan); else put(KEYS.plan, plan); TD.plan = plan; emit('plan'); }
   function loadLocal() {
-    places = load(KEYS.places) || clone(origPlaces); ensureIds(places);
+    places = load(KEYS.places) || clone(origPlaces); ensureIds(places); upgrade(places);
     plan = load(KEYS.plan) || clone(origPlan); if (!plan.days) plan.days = [];
   }
   TD.places = places; TD.plan = plan;
@@ -90,7 +116,13 @@
     places: function () { return places; },
     place: function (id) { return places.filter(function (p) { return p.id === id; })[0]; },
     addPlace: function (p) { p.id = p.id || uid('p'); places.push(p); savePlaces(); return p; },
-    updatePlace: function (id, patch) { var p = this.place(id); if (p) { Object.assign(p, patch); savePlaces(); } },
+    updatePlace: function (id, patch) {
+      var p = this.place(id); if (!p) return;
+      if (p.locked && patch.locked !== false && patch.lngLat) { patch = Object.assign({}, patch); delete patch.lngLat; delete patch.manual; }   // a locked pin does not move
+      Object.assign(p, patch); savePlaces();
+    },
+    setLocked: function (id, on) { this.updatePlace(id, { locked: !!on }); },
+    branchPlace: branchPlace, upgradePlaces: function (list) { return upgrade(clone(list)); },
     removePlace: function (id) {
       places = places.filter(function (p) { return p.id !== id; });
       var touched = false;
@@ -155,7 +187,7 @@
     // attach({ label, places (null = built-in list), plan, savePlaces(list), savePlan(plan) })
     attach: function (src) {
       sink = src;
-      places = src.places ? clone(src.places) : clone(origPlaces); ensureIds(places);
+      places = src.places ? clone(src.places) : clone(origPlaces); ensureIds(places); upgrade(places);
       plan = src.plan ? clone(src.plan) : { days: [] }; if (!plan.days) plan.days = [];
       TD.places = places; TD.plan = plan; emit('places'); emit('plan'); emit('source');
     },
@@ -168,7 +200,7 @@
     setRemote: function (what, data) {
       if (!sink) return;
       if (what === 'plan') { plan = clone(data || { days: [] }); if (!plan.days) plan.days = []; TD.plan = plan; emit('plan'); }
-      if (what === 'places') { places = data ? clone(data) : clone(origPlaces); ensureIds(places); TD.places = places; emit('places'); }
+      if (what === 'places') { places = data ? clone(data) : clone(origPlaces); ensureIds(places); upgrade(places); TD.places = places; emit('places'); }
     },
     source: function () { return sink ? sink.label || 'online' : null; },
     localPlan: function () { return load(KEYS.plan) || clone(origPlan); },

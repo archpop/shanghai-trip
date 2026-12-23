@@ -12,6 +12,7 @@
     hotel:      '<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M7 12.5a1.5 1.5 0 100-.01"/>',
     transport:  '<path d="M2.5 13.5l19-6.5-3 4-9 3-2 5-1.5.5.5-4.5-4 1.5z"/>'
   };
+  var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
   function icon(cat) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[cat] || ICONS.sight) + '</svg>';
   }
@@ -39,10 +40,10 @@
     el.className = 'place-marker-wrap' + (p.id === activeId ? ' active' : '');
     // a real keyboard target: Tab reaches each pin, Enter opens its card
     el.setAttribute('role', 'button'); el.tabIndex = 0;
-    el.setAttribute('aria-label', p.name + ', ' + (LABEL[p.category] || p.category) + '. Open place card');
+    el.setAttribute('aria-label', p.name + ', ' + (LABEL[p.category] || p.category) + (p.locked ? ', position locked' : '') + '. Open place card');
     el.innerHTML = '<div class="place-marker" data-cat="' + p.category + '">' + icon(p.category) + '</div><span class="place-label">' + U.esc(p.name) + '</span>';
     var dragged = false;
-    var m = new maplibregl.Marker({ element: el, draggable: true, anchor: 'bottom', offset: [0, -3] }).setLngLat(p.lngLat).addTo(map);
+    var m = new maplibregl.Marker({ element: el, draggable: !p.locked, anchor: 'bottom', offset: [0, -3] }).setLngLat(p.lngLat).addTo(map);
     m.on('dragstart', function () { dragged = true; });
     m.on('dragend', function () {
       var ll = m.getLngLat(); Store.updatePlace(p.id, { lngLat: [U.round(ll.lng), U.round(ll.lat)], manual: true });
@@ -84,6 +85,7 @@
     box.innerHTML = shown.map(function (p) {
       return '<li data-id="' + p.id + '" class="' + (p.id === activeId ? 'active' : '') + '"><i class="ico" data-cat="' + p.category + '" aria-hidden="true">' + icon(p.category) + '</i>' +
         '<button class="link" data-act="go" title="Open place card">' + U.esc(p.name) + '</button>' +
+        (p.locked ? '<span class="pin-lock" role="img" aria-label="Position locked" title="Position checked and locked">' + LOCK + '</span>' : '') +
         '<button class="x" data-act="del" title="Remove pin" aria-label="Remove ' + U.esc(p.name) + '">×</button></li>';
     }).join('') || '<li class="pin-empty pin-hint">' + (query ? 'No pin matches “' + U.esc(query) + '”.' : 'No pins shown. Turn a category on above.') + '</li>';
   }
@@ -157,7 +159,7 @@
       e.preventDefault();
       var name = form.name.value.trim(); if (!name) return;
       setAdding(false);
-      var p = Store.addPlace({ name: name, category: form.category.value, lngLat: [U.round(lngLat.lng), U.round(lngLat.lat)], address: form.address.value.trim() });
+      var p = Store.addPlace({ name: name, category: form.category.value, lngLat: [U.round(lngLat.lng), U.round(lngLat.lat)], address: form.address.value.trim(), checked: 'user' });
       if (hidden.indexOf(p.category) >= 0) { hidden.splice(hidden.indexOf(p.category), 1); Store.setUi({ hiddenCats: hidden }); render(); }
       TripDetail.open(p.id);
     });
@@ -177,6 +179,6 @@
     remove: function () { layer.visible = false; render(); }
   };
 
-  window.TripPins = { visiblePlaces: visiblePlaces, setActive: setActive, labels: LABEL, icon: icon };
+  window.TripPins = { visiblePlaces: visiblePlaces, setActive: setActive, labels: LABEL, icon: icon, lockIcon: LOCK };
   TripMap.registerLayer(layer);
 })();

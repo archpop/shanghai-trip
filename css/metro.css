@@ -73,3 +73,18 @@
   .mlines button .mline { min-width: 28px; height: 28px; font-size: 12.5px; }
   .mleg__head { min-height: var(--target, 40px); }
 }
+
+/* station entrances / exits */
+.mexit {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box;
+  border: 0; border-radius: 999px; background: var(--ink); color: var(--bone-hi); font: 600 11px/1 Inter, system-ui, sans-serif; white-space: nowrap; vertical-align: middle;
+}
+button.mexit { cursor: pointer; min-width: 26px; height: 26px; }
+button.mexit:hover { background: var(--clay); }
+button.mexit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mpop-exits { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 2px; font-size: 12px; }
+.mpop-exits b { margin-right: 2px; }
+.mpop-near { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; }
+.mpop-near li { padding: 2px 0; }
+.mpop-near span, .mexits-n { color: var(--muted); }
+.mexits-n { margin-left: 6px; font-size: 11px; }

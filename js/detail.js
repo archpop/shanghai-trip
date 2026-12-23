@@ -63,10 +63,13 @@
         '</div>' +
         '<div class="card__links">' +
           '<a href="https://www.google.com/search?q=' + encodeURIComponent(p.name + ' Shanghai') + '" target="_blank" rel="noopener">Search the web ↗</a>' +
-          '<a class="card__dir" href="https://uri.amap.com/navigation?to=' + p.lngLat[0] + ',' + p.lngLat[1] + ',' + encodeURIComponent(p.name) + '&mode=bus&coordinate=wgs84&callnative=1" target="_blank" rel="noopener" title="Route from where you are, in Amap (opens the app on a phone)">Directions</a>' +
-          '<a href="https://uri.amap.com/marker?position=' + p.lngLat[0] + ',' + p.lngLat[1] + '&name=' + encodeURIComponent(p.name) + '&coordinate=wgs84" target="_blank" rel="noopener">Open in Amap ↗</a>' +
+          '<a class="card__dir" href="https://uri.amap.com/navigation?to=' + p.lngLat[0] + ',' + p.lngLat[1] + ',' + encodeURIComponent(p.zh || p.name) + '&mode=bus&coordinate=wgs84&callnative=1" target="_blank" rel="noopener" title="Route from where you are, in Amap (opens the app on a phone)">Directions</a>' +
+          '<a href="https://uri.amap.com/marker?position=' + p.lngLat[0] + ',' + p.lngLat[1] + '&name=' + encodeURIComponent(p.zh || p.name) + '&coordinate=wgs84" target="_blank" rel="noopener">Open in Amap ↗</a>' +
         '</div>' +
-        '<p class="pin-hint">Drag the pin on the map to move it.</p>' +
+        '<div class="card__lock">' + (p.locked
+          ? '<span class="card__lockmsg">' + TripPins.lockIcon + (/^amap/.test(p.checked || '') ? 'Position confirmed on Amap and locked' : 'Position locked') + '</span>'
+          : '<span class="card__lockmsg">Not locked. Drag the pin on the map to move it.</span>') +
+          '<button class="pin-btn" data-act="lock">' + (p.locked ? 'Unlock' : 'Lock position') + '</button></div>' +
       '</div>' +
       '<div class="card__nav">' +
         '<button class="nav-btn" data-act="prev" title="Previous (←)" aria-label="Previous place">← Prev</button>' +
@@ -107,6 +110,11 @@
       if (a === 'close') close();
       if (a === 'prev') step(-1);
       if (a === 'next') step(1);
+      if (a === 'lock') {
+        var lp = Store.place(currentId); if (!lp) return;
+        Store.setLocked(currentId, !lp.locked);   // the card is drawn again by the store listener
+        var lb = el.querySelector('[data-act=lock]'); if (lb) lb.focus();
+      }
       if (a === 'plan') {
         var sel = el.querySelector('[data-f=day]'), dayLabel = sel.options[sel.selectedIndex].text;
         Store.addStop(sel.value, currentId, el.querySelector('[data-f=time]').value, el.querySelector('[data-f=end]').value);

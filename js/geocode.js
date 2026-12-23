@@ -3,7 +3,7 @@
    2) Wikipedia article coordinates as a fallback. For places in China these usually come from
       Chinese maps in GCJ-02 (about 450 m off), so they are converted to WGS84 first.
    Runs once automatically for pins that have never been checked, and again from View > "Re-check pin positions".
-   Pins you have dragged yourself are never moved. Moved pins are saved like any edit ("Save file" to keep). */
+   Pins you have dragged yourself and locked pins are never moved. Moved pins are saved like any edit ("Save file" to keep). */
 (function () {
   var QUERIES = {   // search text for OpenStreetMap when there's no Wikipedia article (or it has no coordinates)
     'metropolo-ymca': ['YMCA Hotel, Xizang South Road, Shanghai', 'Metropolo YMCA Shanghai'],
@@ -81,7 +81,7 @@
   function run(force) {
     if (running) return;
     running = true;
-    var todo = Store.places().filter(function (p) { return !p.manual && (force || !p.checked); });
+    var todo = Store.places().filter(function (p) { return !p.manual && !p.locked && (force || !p.checked); });
     var moved = 0, same = 0, missed = [], i = 0;
     var status = document.getElementById('status');
     function say(t) { if (status) status.textContent = t; }
@@ -112,7 +112,7 @@
   TripMap.onMap(function () {
     var btn = document.getElementById('geo-recheck');
     if (btn) btn.addEventListener('click', function () { run(true); });
-    if (Store.places().some(function (p) { return !p.manual && !p.checked; })) setTimeout(function () { run(false); }, 1500);
+    if (Store.places().some(function (p) { return !p.manual && !p.locked && !p.checked; })) setTimeout(function () { run(false); }, 1500);
   });
 
   window.TripGeocode = { run: run, gcjToWgs: gcjToWgs };

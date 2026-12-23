@@ -662,7 +662,7 @@
       '<button class="icon-btn" data-cmpact="close" aria-label="Close comparison" title="Close (Esc)">×</button></header>' +
       '<div class="cmp-grid">' + head + (rows || '<p class="pin-hint cmp-nothing">These plans have no days yet.</p>') + '</div>';
   }
-  function placeById(id) { var list = (S.trip && S.trip.places) || window.TripData.places || []; return list.filter(function (p) { return p.id === id; })[0] || Store.place(id); }
+  function placeById(id) { var list = (S.trip && S.trip.places) || window.TripData.places || [], p = list.filter(function (x) { return x.id === id; })[0]; return p ? Store.upgradePlaces([p])[0] : Store.place(id); }
   function copyBtns(p, d) {
     var out = [], co = sharedPlan(), mine = myPlan();
     if (!(d.stops || []).length) return '';
