@@ -43,12 +43,13 @@
   }
   function section(r) {
     return '<section class="food-rest" style="--c:' + r.color + '">' +
-      '<h3>' + U.esc(r.name) + ' <span lang="zh">' + U.esc(r.zh) + '</span></h3>' +
+      '<h3>' + U.esc(r.name) + ' <span lang="zh">(' + U.esc(r.zh) + ')</span></h3>' +
       '<p class="food-dish">' + U.esc(r.dish) + '</p>' +
       '<p class="pin-hint">' + U.esc(r.hours) + '</p>' +
       '<ul class="pin-list food-list">' + r.branches.map(function (b, i) {
         return '<li data-branch="' + b.id + '" class="' + (openBranch === b.id ? 'active' : '') + '"><b class="food-num" aria-hidden="true">' + (i + 1) + '</b>' +
-          '<button type="button" class="link" data-food-go="' + b.id + '">' + U.esc(b.name) + '<small>' + U.esc(b.address) + '</small>' +
+          '<button type="button" class="link" data-food-go="' + b.id + '">' + U.esc(b.name) + (b.locked ? ' <span class="pin-lock" role="img" aria-label="Position locked" title="Position confirmed on Amap and locked">' + TripPins.lockIcon + '</span>' : '') +
+          (b.zh ? '<small lang="zh">' + U.esc(b.zh) + '</small>' : '') + '<small>' + U.esc(b.address) + '</small>' +
           (b.warn ? '<small class="food-warn">' + U.esc(b.warn) + '</small>' : '') + '</button></li>';
       }).join('') + '</ul></section>';
   }
@@ -68,7 +69,7 @@
         el.setAttribute('role', 'button'); el.tabIndex = 0;
         el.setAttribute('aria-label', r.name + ', ' + b.name + '. Open branch details');
         el.innerHTML = '<div class="food-pin" style="--c:' + r.color + '"><b>' + (i + 1) + '</b></div>' +
-          '<span class="place-label">' + U.esc(pick === 'all' ? r.name + ' · ' + b.name : b.name) + '</span>';
+          '<span class="place-label">' + U.esc((pick === 'all' ? r.name + ' · ' + b.name : b.name) + ' (' + (b.zh || r.zh) + ')') + '</span>';
         el.addEventListener('click', function (e) { e.stopPropagation(); open(b.id); });
         el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(b.id); } });
         markers[b.id] = new maplibregl.Marker({ element: el }).setLngLat(b.lngLat).addTo(map);
@@ -93,7 +94,7 @@
   function popupHtml(h) {
     var days = Store.plan().days;
     return '<div class="food-pop"><small style="color:' + h.r.color + '">' + U.esc(h.r.name) + ' · ' + h.n + ' of ' + h.r.branches.length + '</small>' +
-      '<h3>' + U.esc(h.b.name) + '</h3><p lang="zh" class="food-zh">' + U.esc(h.r.zh) + '</p>' +
+      '<h3>' + U.esc(h.b.name) + '</h3><p lang="zh" class="food-zh">' + U.esc(h.b.zh || h.r.zh) + '</p>' +
       '<p>' + U.esc(h.b.address) + '</p>' +
       (h.b.warn ? '<p class="food-warn">' + U.esc(h.b.warn) + '</p>' : '') +
       '<p class="pin-hint">' + U.esc(h.r.hours) + '</p>' +
@@ -102,7 +103,7 @@
           '</select><button type="button" class="pin-btn pin-btn--primary" data-food-add>Add to plan</button></div><p class="food-added pin-hint" role="status"></p>'
         : '<p class="pin-hint">Create a day in the Plan tab to add this branch to it.</p>') +
       '<p class="food-links"><a href="' + U.esc(amapUrl(h.r, h.b)) + '" target="_blank" rel="noopener">Open in Amap ↗</a>' +
-      '<a href="https://uri.amap.com/navigation?to=' + h.b.lngLat[0] + ',' + h.b.lngLat[1] + ',' + encodeURIComponent(h.r.zh) + '&mode=bus&coordinate=wgs84&callnative=1" target="_blank" rel="noopener">Directions ↗</a></p></div>';
+      '<a href="https://uri.amap.com/navigation?to=' + h.b.lngLat[0] + ',' + h.b.lngLat[1] + ',' + encodeURIComponent(h.b.zh || h.r.zh) + '&mode=bus&coordinate=wgs84&callnative=1" target="_blank" rel="noopener">Directions ↗</a></p></div>';
   }
   function open(id) {
     var h = find(id); if (!h || !map) return;
@@ -125,7 +126,7 @@
   // The plan refers to trip pins: reuse the pin for this branch, or make one.
   function tripPin(h) {
     return (h.b.placeId && Store.place(h.b.placeId)) || Store.place(h.b.id) ||
-      Store.addPlace({ id: h.b.id, name: h.r.name + ' (' + h.b.name + ')', category: 'food', lngLat: h.b.lngLat.slice(), checked: 'amap', address: h.b.address });
+      Store.addPlace(Store.branchPlace(h.r, h.b));
   }
 
   function choose(id) {

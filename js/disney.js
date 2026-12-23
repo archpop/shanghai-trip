@@ -12,6 +12,7 @@
   var THRILL = ['Show / walk', 'Gentle', 'Mild', 'Moderate', 'Thrilling', 'Intense'];
 
   var lands = {}; D.lands.forEach(function (l) { lands[l.id] = l; });
+  function full(a) { return a.name + (a.zh ? ' (' + a.zh + ')' : ''); }   // English name with the official Chinese name
   var byId = {}; D.attractions.forEach(function (a, i) { a.n = i + 1; byId[a.id] = a; });
 
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
@@ -99,7 +100,7 @@
         '<span class="dz-grip" title="Drag to reorder">⋮⋮</span>' +
         '<span class="dz-time">' + U.fromMin(r.start) + '<small>' + U.fromMin(r.end) + '</small></span>' +
         '<span class="num" style="background:' + l.color + '">' + (j + 1) + '</span>' +
-        '<div class="stop-main"><button class="link" data-act="go" data-id="' + a.id + '">' + U.esc(a.name) + '</button>' +
+        '<div class="stop-main"><button class="link" data-act="go" data-id="' + a.id + '">' + U.esc(full(a)) + '</button>' +
         '<div class="stop-meta">' + info.join(' · ') + '</div>' +
         '<div class="dz-opts">' +
           (a.dpa ? '<label title="I will buy Premier Access for this (about 10 min wait)"><input type="checkbox" data-f="dpa"' + (r.it.dpa ? ' checked' : '') + '> DPA</label>' : '') +
@@ -124,7 +125,7 @@
     var list = sorted().map(function (a) {
       var l = lands[a.land], planned = inPlan(a.id);
       return '<li data-id="' + a.id + '"><span class="num" style="background:' + l.color + '">' + a.n + '</span>' +
-        '<div class="stop-main"><button class="link" data-act="go" data-id="' + a.id + '">' + U.esc(a.name) + '</button>' +
+        '<div class="stop-main"><button class="link" data-act="go" data-id="' + a.id + '">' + U.esc(full(a)) + '</button>' +
         '<div class="stop-meta dz-meta">' + meta(a) + '</div></div>' +
         '<button class="pin-btn dz-add' + (planned ? ' in' : '') + '" data-act="toggle" data-id="' + a.id + '" title="' + (planned ? 'Remove from park day' : 'Add to park day') + '">' + (planned ? '✓' : '+') + '</button></li>';
     }).join('');
@@ -155,7 +156,7 @@
         '<label><input type="checkbox" data-f="dpaOnly"' + (S.f.dpaOnly ? ' checked' : '') + '> DPA only</label>' +
       '</div>' +
       '<ul class="pin-list dz-list">' + (list || '<li class="pin-hint">Nothing matches the filters.</li>') + '</ul>' +
-      '<p class="pin-hint dz-src">Positions from OpenStreetMap. Heights, DPA list and waits are a guide from public sources (2026); check the official Shanghai Disney Resort app on the day.</p>';
+      '<p class="pin-hint dz-src">Positions from Amap (OpenStreetMap where Amap has no listing). Heights, DPA list and waits are a guide from public sources (2026); check the official Shanghai Disney Resort app on the day.</p>';
 
     pane.querySelector('[data-f=kind]').value = S.f.kind;
     pane.querySelector('[data-f=sort]').value = S.f.sort;
@@ -321,7 +322,7 @@
       var el = document.createElement('div');
       el.className = 'dz-pin-wrap' + (planned ? ' planned' : '') + (dim ? ' dim' : '');
       el.innerHTML = '<div class="dz-pin' + (planned ? ' planned' : '') + (RIDES[a.type] ? '' : ' minor') + '" style="--c:' + l.color + '"><b>' + (planned || a.n) + '</b></div>' +
-        '<span class="place-label">' + U.esc(a.name) + '</span>';
+        '<span class="place-label">' + U.esc(full(a)) + '</span>';
       el.addEventListener('click', function (e) { e.stopPropagation(); openPopup(a); });
       markers.push(new maplibregl.Marker({ element: el }).setLngLat(a.lngLat).addTo(map));
     });
@@ -337,6 +338,7 @@
     return '<div class="dz-pop"><small style="color:' + l.color + '">' + U.esc(l.name) + '</small><h3>' + U.esc(a.name) + '</h3>' +
       '<p class="dz-zh">' + U.esc(a.zh) + '</p><div class="stop-meta dz-meta">' + meta(a) + '<span>' + a.dur + ' min</span></div>' +
       '<p>' + U.esc(a.note) + '</p>' +
+      '<p class="pin-hint">' + (a.locked ? 'Position confirmed on Amap and locked.' : 'Not listed by name on Amap; position from OpenStreetMap.') + '</p>' +
       '<button class="pin-btn pin-btn--primary pin-btn--wide" data-dz-toggle="' + a.id + '">' + (planned ? 'Remove from park day' : '+ Add to park day') + '</button></div>';
   }
   function openPopup(a) {
